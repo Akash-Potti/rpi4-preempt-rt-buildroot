@@ -1,0 +1,29 @@
+# Custom Raspberry Pi 4 (64-bit) config.txt for PREEMPT_RT + full peripherals
+start_file=start4.elf
+fixup_file=fixup4.dat
+
+kernel=Image
+arm_64bit=1
+
+# Disable overscan on HDMI displays
+disable_overscan=1
+
+# GPU memory (VC4 KMS uses CMA for most buffers, 128M gives headroom for camera/display)
+gpu_mem=128
+
+# Serial console on UART0 (ttyAMA0); Bluetooth moves to miniUART (ttyS0)
+enable_uart=1
+dtoverlay=miniuart-bt
+
+# Enable I2C and SPI buses
+dtparam=i2c_arm=on
+dtparam=spi=on
+
+# Enable VC4 KMS/DRM display driver + auto-detect CSI cameras and DSI displays
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+camera_auto_detect=1
+display_auto_detect=1
+
+# Optional RT tuning: uncomment if you have active cooling and see freq-drop spikes
+#force_turbo=1

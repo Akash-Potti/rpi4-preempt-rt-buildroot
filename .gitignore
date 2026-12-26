@@ -1,0 +1,6 @@
+buildroot/
+build.log
+*.img
+*.vfat
+*.ext2
+*.ext4

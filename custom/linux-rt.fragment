@@ -1,0 +1,20 @@
+# Required on Linux 6.12 to expose CONFIG_PREEMPT_RT
+CONFIG_EXPERT=y
+
+# Enable Fully Preemptible Kernel (Real-Time)
+CONFIG_PREEMPT_RT=y
+
+# Required / recommended for 100-500 us deterministic latency
+CONFIG_HIGH_RES_TIMERS=y
+CONFIG_NO_HZ_FULL=y
+CONFIG_RCU_NOCB_CPU=y
+
+# Keep CPU clock locked high by default (avoids frequency-scaling spikes)
+CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE=y
+
+# Disable heavy debug options that hurt worst-case latency
+# CONFIG_DEBUG_PREEMPT is not set
+# CONFIG_DEBUG_LOCKDEP is not set
+# CONFIG_DEBUG_OBJECTS is not set
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_SLUB_DEBUG is not set
