@@ -419,6 +419,19 @@ Use the included helper script:
 
 Target for soft/firm real-time on Pi 4 with peripherals enabled: **`Max` latency ≤ 500 µs** on cores `2,3`.
 
+### Measured Results (Raspberry Pi 4 8 GB, `6.12.61-v8 SMP PREEMPT_RT`)
+
+Both runs used `rt-bench.sh` (`cyclictest --mlockall --threads=2 --priority=90 --interval=200 --distance=0 --affinity=2,3 --duration=30s --quiet`, `/dev/cpu_dma_latency` set to `0 µs`, **150,000 samples per thread**):
+
+| Test | Thread / Core | Min (µs) | Avg (µs) | Max (µs) | Target (≤ 500 µs) |
+|---|---|---:|---:|---:|---|
+| **Idle (30s)** | T0 (CPU 2) | 3 | 5 | **16** | PASS |
+| **Idle (30s)** | T1 (CPU 3) | 5 | 5 | **12** | PASS |
+| **Stressed (30s, `stress-ng` on cores 0–1)** | T0 (CPU 2) | 3 | 6 | **83** | PASS |
+| **Stressed (30s, `stress-ng` on cores 0–1)** | T1 (CPU 3) | 5 | 6 | **30** | PASS |
+
+*(Peak SoC temperature after back-to-back runs: `51.1 °C`. Note: for production validation, run a longer multi-hour / 24-hour soak test with your real workload.)*
+
 Quick peripheral sanity checks:
 
 ```bash
@@ -446,6 +459,10 @@ kmscube                          # VC4/V3D KMS/DRM test on HDMI console
    - Switch the laptop's Ethernet interface to NetworkManager `ipv4.method shared` so `dnsmasq` serves DHCP to the Pi's `eth0`.
 6. **`/proc/irq/default_smp_affinity` outputs a hex bitmask, not a CPU list.**
    - `3` means binary `0011` = **CPUs `0` and `1`**, not CPU `3`.
+7. **`cyclictest --smp` ignores `--affinity=2,3`.**
+   - Passing both prints `WARN: -a ignored due to smp mode` and runs threads on housekeeping cores `0,1`. Use **`--threads=2 --affinity=2,3`** (without `--smp`), as fixed in `custom/overlay/usr/local/bin/rt-bench.sh`.
+8. **Dropbear has no `sftp-server`, so default `scp` fails.**
+   - Use `scp -O` (legacy protocol) or pipe files over SSH (`ssh pi 'cat > /path' < localfile`).
 
 ---
 

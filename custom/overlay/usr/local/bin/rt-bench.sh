@@ -38,7 +38,7 @@ fi
 echo "=== Running cyclictest on isolated cores 2,3 for ${DURATION}s ==="
 cyclictest \
     --mlockall \
-    --smp \
+    --threads=2 \
     --priority=90 \
     --interval=200 \
     --distance=0 \
